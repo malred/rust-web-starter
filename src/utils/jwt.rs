@@ -52,3 +52,39 @@ pub fn validate_token(token: &str) -> Result<Claims, Error> {
         }
     }
 } 
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_generate_and_validate_token() {
+        // 生成 token
+        let user_id = "test_user";
+        let token_result = generate_token(user_id);
+        
+        assert!(token_result.is_ok(), "Failed to generate token");
+
+        let token = token_result.unwrap();
+
+        // 验证 token
+        let claims_result = validate_token(&token);
+
+        assert!(claims_result.is_ok(), "Failed to validate token");
+        
+        let claims = claims_result.unwrap();
+        
+        // 检查 claims 中的信息是否正确
+        assert_eq!(claims.sub, user_id.to_string());
+    }
+
+    #[test]
+    fn test_invalid_token() {
+        // 提供一个无效的 token
+        let invalid_token = "invalid.token.here";
+
+        let claims_result = validate_token(invalid_token);
+
+        assert!(claims_result.is_err(), "Expected error for invalid token");
+    }
+}
